@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matrix Neon SPA PWA</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#00ffff">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #050505 0%, #000 100%);
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+  }
+
+  #matrixCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    z-index: 0;
+  }
+
+  .sidebar {
+    position: fixed;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    background: rgba(0,0,0,0.6);
+    border: 2px solid #0ff;
+    border-radius: 15px;
+    padding: 10px;
+    box-shadow: 0 0 20px #0ff;
+    transition: all 0.3s;
+  }
+  .sidebar:hover { box-shadow: 0 0 30px #0ff; }
+
+  .menu-button {
+    display: block;
+    background: transparent;
+    color: #0ff;
+    border: none;
+    padding: 12px 20px;
+    text-align: left;
+    font-size: 16px;
+    width: 180px;
+    cursor: pointer;
+    text-shadow: 0 0 10px #0ff;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    transition: 0.3s;
+  }
+
+  .menu-button:hover {
+    background: rgba(0,255,255,0.1);
+    box-shadow: 0 0 10px #0ff;
+  }
+
+  .content {
+    position: relative;
+    z-index: 2;
+    margin-left: 250px;
+    padding: 20px;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  iframe {
+    width: 100%;
+    height: 95vh;
+    border: none;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0,255,255,0.3);
+    background: rgba(0,0,0,0.6);
+    opacity: 0;
+    transform: translateY(15px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    position: relative;
+    z-index: 1;
+  }
+
+  iframe.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* --- Efek glitch swipe neon --- */
+  .transition-overlay {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, rgba(0,255,255,0.1), rgba(0,255,255,0.6), rgba(0,255,255,0.1));
+    filter: blur(2px);
+    z-index: 10;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .transition-overlay.active {
+    animation: neonSwipe 0.8s ease forwards;
+  }
+
+  @keyframes neonSwipe {
+    0% { left: -100%; opacity: 0; filter: blur(4px);}
+    20% { left: 0; opacity: 1; filter: blur(2px);}
+    80% { left: 100%; opacity: 1; filter: blur(3px);}
+    100% { left: 200%; opacity: 0;}
+  }
+
+  #installButton {
+    position: fixed;
+    bottom: 25px; right: 25px;
+    background: rgba(0,255,255,0.1);
+    border: 2px solid #0ff;
+    color: #0ff;
+    border-radius: 50px;
+    padding: 12px 25px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 0 20px #0ff;
+    transition: 0.3s;
+    z-index: 10;
+  }
+  #installButton:hover {
+    background: rgba(0,255,255,0.3);
+    box-shadow: 0 0 30px #0ff;
+  }
+</style>
+</head>
+<body>
+<canvas id="matrixCanvas"></canvas>
+
+<div class="sidebar">
+  <button class="menu-button" onclick="loadPage('analisis.html')">📈 ANALISIS</button>
+  <button class="menu-button" onclick="loadPage('permutasi.html')">🎲 PERMUTASI</button>
+  <button class="menu-button" onclick="alert('PAITO belum ditautkan')">📂 PAITO</button>
+</div>
+
+<div class="content">
+  <div class="transition-overlay" id="transitionOverlay"></div>
+  <iframe id="contentFrame" src="" title="Matrix App"></iframe>
+</div>
+
+<button id="installButton" style="display:none;">⬇️ Install Aplikasi</button>
+
+<script>
+  // Efek Matrix
+  const canvas = document.getElementById("matrixCanvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const digits = "0123456789".split("");
+  const colors = ["#0ff", "#fff", "#0f0", "#f0f", "#ff0"];
+  const fontSize = 14;
+  const columns = Math.floor(canvas.width / fontSize);
+  const drops = Array(columns).fill(1);
+
+  function draw() {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.1)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < drops.length; i++) {
+      const text = digits[Math.floor(Math.random() * digits.length)];
+      ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+      ctx.font = fontSize + "px monospace";
+      ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }
+  setInterval(draw, 50);
+  window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+
+  // Fungsi ganti halaman dengan efek glitch swipe neon
+  function loadPage(page) {
+    const iframe = document.getElementById("contentFrame");
+    const overlay = document.getElementById("transitionOverlay");
+
+    overlay.classList.remove("active");
+    void overlay.offsetWidth; // reset animasi
+    overlay.classList.add("active");
+
+    iframe.classList.remove("show");
+    setTimeout(() => {
+      iframe.src = page;
+    }, 300);
+    iframe.onload = () => iframe.classList.add("show");
+  }
+
+  // Service Worker PWA
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("service-worker.js")
+      .then(() => console.log("✅ Service Worker aktif"))
+      .catch(err => console.error("❌ SW Error:", err));
+  }
+
+  // Install prompt
+  let deferredPrompt;
+  const installButton = document.getElementById("installButton");
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installButton.style.display = "block";
+  });
+  installButton.addEventListener("click", async () => {
+    installButton.style.display = "none";
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === "accepted") console.log("App diinstall");
+    deferredPrompt = null;
+  });
+</script>
+</body>
+</html>

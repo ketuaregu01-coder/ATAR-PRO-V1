@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Permutasi - Manajemen Data</title>
+<style>
+body {
+  font-family: 'Poppins', sans-serif;
+  background: rgba(0,0,0,0.7);
+  color: #0ff;
+  margin: 0;
+  padding: 20px;
+}
+h2 { color: #0ff; text-shadow: 0 0 10px #0ff; }
+input, select, button {
+  background: rgba(0,255,255,0.1);
+  border: 1px solid #0ff;
+  color: #0ff;
+  border-radius: 5px;
+  padding: 6px 10px;
+  margin: 5px;
+}
+button:hover {
+  background: rgba(0,255,255,0.3);
+  cursor: pointer;
+}
+pre {
+  background: rgba(0,255,255,0.05);
+  border: 1px solid #0ff;
+  padding: 10px;
+  overflow-x: auto;
+  border-radius: 10px;
+  max-height: 300px;
+}
+</style>
+</head>
+<body>
+<h2>📂 PERMUTASI - MANAJEMEN DATA</h2>
+
+<label>Pilih Pool:</label>
+<select id="poolSelect">
+  <option value="">-- Pilih Pool --</option>
+  <option value="TOK">TOK</option>
+  <option value="PPL">PPL</option>
+  <option value="CHI">CHI</option>
+  <option value="SYD">SYD</option>
+  <option value="HKG">HKG</option>
+  <option value="SEO">SEO</option>
+</select>
+
+<input type="file" id="fileInput" accept=".txt">
+<button id="loadBtn">Analisis</button>
+
+<pre id="output">Belum ada data di-load.</pre>
+
+<script>
+const poolSelect = document.getElementById("poolSelect");
+const fileInput = document.getElementById("fileInput");
+const output = document.getElementById("output");
+const loadBtn = document.getElementById("loadBtn");
+
+let currentPool = "";
+
+// --- Fungsi simpan ke localStorage ---
+function saveToLocal(pool, data) {
+  localStorage.setItem("data_" + pool, data);
+  console.log("💾 Data " + pool + " tersimpan di localStorage");
+}
+
+// --- Fungsi ambil dari localStorage ---
+function loadFromLocal(pool) {
+  const stored = localStorage.getItem("data_" + pool);
+  if (stored) {
+    output.textContent = "📁 Data " + pool + " dimuat dari localStorage.\n\n" + stored.substring(0, 1000);
+    console.log("📂 Data " + pool + " berhasil dimuat dari localStorage");
+    return stored;
+  } else {
+    output.textContent = "⚠️ Belum ada data tersimpan untuk " + pool;
+    return null;
+  }
+}
+
+// --- Ketika user pilih file baru ---
+fileInput.addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(evt) {
+    const content = evt.target.result;
+    if (currentPool) {
+      saveToLocal(currentPool, content);
+      output.textContent = "✅ File " + file.name + " tersimpan untuk pool " + currentPool + "\n\n" + content.substring(0, 1000);
+    } else {
+      output.textContent = "⚠️ Silakan pilih pool sebelum upload file!";
+    }
+  };
+  reader.readAsText(file);
+});
+
+// --- Ketika user memilih pool ---
+poolSelect.addEventListener("change", () => {
+  currentPool = poolSelect.value;
+  if (!currentPool) return;
+  const loaded = loadFromLocal(currentPool);
+  if (!loaded) {
+    output.textContent = "ℹ️ Silakan upload file untuk pool " + currentPool + ".";
+  }
+});
+
+// --- Analisis tombol (contoh placeholder) ---
+loadBtn.addEventListener("click", () => {
+  if (!currentPool) {
+    alert("Pilih pool terlebih dahulu!");
+    return;
+  }
+  const data = localStorage.getItem("data_" + currentPool);
+  if (!data) {
+    alert("Tidak ada data tersimpan untuk pool " + currentPool + "!");
+    return;
+  }
+  output.textContent = "🔍 Analisis data untuk pool " + currentPool + ":\n\n" + data.substring(0, 1000);
+});
+</script>
+</body>
+</html>

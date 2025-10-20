@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATAR Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --neon-yellow: #ffff00;
+            --neon-green: #00ff00;
+            --neon-red: #ff0066;
+            --neon-white: #ffffff;
+            --neon-purple: #ff00ff;
+            --neon-blue: #00ccff;
+            --dark-bg: #0a0a0a;
+            --card-bg: rgba(20, 20, 30, 0.8);
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: var(--dark-bg);
+            color: var(--neon-white);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .falling-number {
+            position: absolute;
+            font-family: monospace;
+            animation: fall linear infinite;
+            opacity: 0.7;
+        }
+
+        .small-number {
+            font-size: 12px;
+            color: var(--neon-green);
+            text-shadow: 0 0 5px currentColor;
+        }
+
+        .medium-number {
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 0 0 10px currentColor;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh);
+            }
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            position: relative;
+        }
+
+        .title {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: bold;
+            background: linear-gradient(45deg, var(--neon-yellow), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(255, 255, 0, 0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { filter: drop-shadow(0 0 20px rgba(255, 255, 0, 0.5)); }
+            to { filter: drop-shadow(0 0 30px rgba(255, 0, 255, 0.8)); }
+        }
+
+        /* Navigation */
+        .nav-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 12px 25px;
+            background: transparent;
+            border: 2px solid var(--neon-green);
+            color: var(--neon-green);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-btn:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, var(--neon-green), transparent);
+            transition: left 0.5s;
+        }
+
+        .nav-btn:hover:before {
+            left: 100%;
+        }
+
+        .nav-btn:hover {
+            box-shadow: 0 0 20px var(--neon-green);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background: var(--neon-green);
+            color: var(--dark-bg);
+            box-shadow: 0 0 30px var(--neon-green);
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s;
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 255, 0, 0.1);
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .data-table th {
+            background: rgba(255, 255, 0, 0.1);
+            color: var(--neon-yellow);
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .data-table td {
+            color: var(--neon-white);
+            font-size: 0.9rem;
+        }
+
+        .data-table tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .date-row {
+            background: rgba(255, 255, 0, 0.05);
+            font-weight: bold;
+        }
+
+        .date-row td {
+            color: var(--neon-yellow);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin: 20px 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--neon-yellow);
+            font-weight: bold;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--neon-green);
+            color: var(--neon-white);
+            border-radius: 5px;
+            font-family: monospace;
+        }
+
+        .form-control:focus {
+            outline: none;
+            box-shadow: 0 0 10px var(--neon-green);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            background: linear-gradient(45deg, var(--neon-green), var(--neon-yellow));
+            border: none;
+            color: var(--dark-bg);
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 255, 0, 0.5);
+        }
+
+        /* Submenu */
+        .submenu {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .submenu-btn {
+            padding: 8px 15px;
+            background: transparent;
+            border: 1px solid var(--neon-purple);
+            color: var(--neon-purple);
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .submenu-btn:hover,
+        .submenu-btn.active {
+            background: var(--neon-purple);
+            color: var(--dark-bg);
+            box-shadow: 0 0 15px var(--neon-purple);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--neon-green), var(--neon-yellow));
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--dark-bg);
+            font-weight: bold;
+            transition: width 1s ease;
+            box-shadow: 0 0 20px rgba(255, 255, 0, 0.5);
+        }
+
+        /* Jackpot Animation */
+        .jackpot-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+            display: none;
+        }
+
+        .jackpot-text {
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: bold;
+            background: linear-gradient(45deg, var(--neon-yellow), var(--neon-red), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: jackpotGlow 0.5s ease-in-out infinite alternate;
+            text-align: center;
+        }
+
+        @keyframes jackpotGlow {
+            from { 
+                transform: scale(1); 
+                filter: drop-shadow(0 0 30px rgba(255, 255, 0, 0.8)); 
+            }
+            to { 
+                transform: scale(1.1); 
+                filter: drop-shadow(0 0 50px rgba(255, 0, 255, 1)); 
+            }
+        }
+
+        /* Loading Effect */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .loading-text {
+            font-size: 2rem;
+            color: var(--neon-green);
+            animation: glitch 0.3s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 100% { text-shadow: 2px 0 var(--neon-red), -2px 0 var(--neon-blue); }
+            25% { text-shadow: -2px 0 var(--neon-red), 2px 0 var(--neon-blue); }
+            50% { text-shadow: 2px 0 var(--neon-blue), -2px 0 var(--neon-red); }
+            75% { text-shadow: -2px 0 var(--neon-blue), 2px 0 var(--neon-red); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .nav-btn {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            
+            .data-table {
+                font-size: 0.8rem;
+            }
+            
+            .data-table th,
+            .data-table td {
+                padding: 8px;
+            }
+        }
+
+        /* File Upload */
+        .file-upload {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .file-upload input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-upload-label {
+            display: block;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed var(--neon-green);
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .file-upload-label:hover {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 20px rgba(255, 255, 0, 0.3);
+        }
+
+        /* Export Buttons */
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        /* Result Input Container */
+        .result-input-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .position-input {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .position-label {
+            color: var(--neon-yellow);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .position-digit {
+            width: 60px;
+            height: 60px;
+            font-size: 2rem;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--neon-green);
+            border-radius: 10px;
+            color: var(--neon-white);
+            transition: all 0.3s;
+        }
+
+        .position-digit:focus {
+            outline: none;
+            border-color: var(--neon-yellow);
+            box-shadow: 0 0 15px var(--neon-yellow);
+            transform: scale(1.1);
+        }
+
+        .position-digit.active {
+            border-color: var(--neon-yellow);
+            box-shadow: 0 0 20px var(--neon-yellow);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 10px var(--neon-yellow); }
+            50% { box-shadow: 0 0 20px var(--neon-yellow), 0 0 30px var(--neon-yellow); }
+            100% { box-shadow: 0 0 10px var(--neon-yellow); }
+        }
+
+        .result-display {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .result-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--neon-green);
+            letter-spacing: 10px;
+            text-shadow: 0 0 10px var(--neon-green);
+        }
+
+        .input-method-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .toggle-btn {
+            padding: 8px 15px;
+            background: transparent;
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn.active {
+            background: var(--neon-blue);
+            color: var(--dark-bg);
+            box-shadow: 0 0 15px var(--neon-blue);
+        }
+
+        .manual-input-section, .bulk-input-section {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        /* Date Selection */
+        .date-selection {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .date-selection h3 {
+            color: var(--neon-yellow);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .date-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+        }
+
+        .date-option {
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--neon-green);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .date-option:hover {
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 10px rgba(255, 255, 0, 0.3);
+        }
+
+        .date-option.selected {
+            background: rgba(255, 255, 0, 0.2);
+            border-color: var(--neon-yellow);
+            box-shadow: 0 0 15px var(--neon-yellow);
+        }
+
+        .date-option .day {
+            font-weight: bold;
+            color: var(--neon-yellow);
+            margin-bottom: 5px;
+        }
+
+        .date-option .date {
+            color: var(--neon-white);
+            font-size: 0.9rem;
+        }
+
+        .selected-date-display {
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(255, 255, 0, 0.1);
+            border-radius: 5px;
+            text-align: center;
+            color: var(--neon-yellow);
+            font-weight: bold;
+        }
+
+        /* Pool Selection for Accuracy */
+        .pool-selection {
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .pool-selection h3 {
+            color: var(--neon-yellow);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .pool-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .pool-option {
+            padding: 8px 15px;
+            background: transparent;
+            border: 1px solid var(--neon-purple);
+            color: var(--neon-purple);
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .pool-option:hover,
+        .pool-option.selected {
+            background: var(--neon-purple);
+            color: var(--dark-bg);
+            box-shadow: 0 0 15px var(--neon-purple);
+        }
+
+        /* Fireworks Animation */
+        @keyframes explode {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(20);
+                opacity: 0;
+            }
+        }
+
+        /* Download Button */
+        .download-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .download-btn {
+            padding: 12px 25px;
+            background: linear-gradient(45deg, var(--neon-purple), var(--neon-blue));
+            border: none;
+            color: var(--dark-bg);
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-size: 1.1rem;
+        }
+
+        .download-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255, 0, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation" id="bgAnimation"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-text">Decrypting ATAR Data...</div>
+    </div>
+
+    <!-- Jackpot Container -->
+    <div class="jackpot-container" id="jackpotContainer">
+        <div class="jackpot-text">JACKPOT !!!<br>Selamat Anda Menang</div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="title">ATAR PRO</h1>
+            <p style="color: var(--neon-green); margin-top: 10px;">JUST FOR FUN !!!</p>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-container">
+            <button class="nav-btn active" onclick="showSection('prediction')">🔮 Prediksi Harian</button>
+            <button class="nav-btn" onclick="showSection('accuracy')">📊 Cek Akurasi</button>
+            <button class="nav-btn" onclick="showSection('upload')">💾 Unggah File Basis</button>
+            <button class="nav-btn" onclick="showSection('history')">🎯 Riwayat Hasil</button>
+        </nav>
+
+        <!-- Prediction Section -->
+        <section id="prediction" class="content-section active">
+            <h2 style="color: var(--neon-yellow); margin-bottom: 20px;">Prediksi Harian</h2>
+            
+            <div class="submenu">
+                <button class="submenu-btn active" onclick="selectPool('4D')">4D</button>
+                <button class="submenu-btn" onclick="selectPool('5D')">5D</button>
+            </div>
+
+            <div id="poolOptions" class="submenu">
+                <button class="submenu-btn active" onclick="selectType('TOK')">TOK</button>
+                <button class="submenu-btn" onclick="selectType('PPL')">PPL</button>
+                <button class="submenu-btn" onclick="selectType('CHI')">CHI</button>
+                <button class="submenu-btn" onclick="selectType('SYD')">SYD</button>
+                <button class="submenu-btn" onclick="selectType('HKG')">HKG</button>
+                <button class="submenu-btn" onclick="selectType('SEO')">SEO</button>
+            </div>
+
+            <div id="t5Options" class="submenu" style="display: none;">
+                <button class="submenu-btn" onclick="selectType('T15')">T15</button>
+                <button class="submenu-btn" onclick="selectType('T21')">T21</button>
+            </div>
+
+            <!-- 🔹 Rentang Tanggal Tambahan -->
+            <div class="form-group" style="display:flex;gap:15px;align-items:center;flex-wrap:wrap;">
+                <label style="color:var(--neon-yellow);font-weight:bold;">Dari Tanggal:</label>
+                <input type="date" class="form-control" id="startDate" onchange="validateDateRange()">
+                <label style="color:var(--neon-yellow);font-weight:bold;">Sampai Tanggal:</label>
+                <input type="date" class="form-control" id="endDate" onchange="validateDateRange()">
+                <button class="btn" onclick="applyDateRange()">Terapkan Rentang</button>
+            </div>
+            
+            <table class="data-table" id="predictionTable">
+                <thead>
+                    <tr>
+                        <th>Hari/Tanggal</th>
+                        <th>Posisi</th>
+                        <th>ATAR 1</th>
+                        <th>ATAR 2</th>
+                        <th>ATAR 3</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+                <tbody id="predictionBody">
+                    <!-- Data will be populated here -->
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Accuracy Check Section -->
+        <section id="accuracy" class="content-section">
+            <h2 style="color: var(--neon-yellow); margin-bottom: 20px;">Cek Akurasi</h2>
+            
+            <div class="input-method-toggle">
+                <button class="toggle-btn active" onclick="toggleInputMethod('manual')">Input Manual Per Posisi</button>
+                <button class="toggle-btn" onclick="toggleInputMethod('bulk')">Input Bulk</button>
+            </div>
+
+            <!-- Pool Selection -->
+            <div class="pool-selection">
+                <h3>Pilih Pool</h3>
+                <div class="pool-options">
+                    <button class="pool-option selected" onclick="selectAccuracyPool('4D', 'TOK')">4D TOK</button>
+                    <button class="pool-option" onclick="selectAccuracyPool('4D', 'PPL')">4D PPL</button>
+                    <button class="pool-option" onclick="selectAccuracyPool('4D', 'CHI')">4D CHI</button>
+                    <button class="pool-option" onclick="selectAccuracyPool('4D', 'SYD')">4D SYD</button>
+                    <button class="pool-option" onclick="selectAccuracyPool('4D', 'HKG')">4D HKG</button>
+                    <button class="pool-option" onclick="selectAccuracyPool('4D', 'SEO')">4D SEO</button>
+                    <button class="pool-option" onclick="selectAccuracyPool('5D', 'T15')">5D T15</button>
+                    <button class="pool-option" onclick="selectAccuracyPool('5D', 'T21')">5D T21</button>
+                </div>
+            </div>
+
+            <!-- Date Selection -->
+            <div class="date-selection">
+                <h3>Pilih Tanggal Prediksi</h3>
+                <div class="date-options" id="dateOptions">
+                    <!-- Date options will be populated here -->
+                </div>
+                <div class="selected-date-display" id="selectedDateDisplay">
+                    Silakan pilih tanggal prediksi
+                </div>
+            </div>
+
+            <div id="manualInput" class="manual-input-section">
+                <div class="form-group">
+                    <label>Tipe Result:</label>
+                    <select class="form-control" id="resultType" onchange="updateResultInputs()">
+                        <option value="4D">4D (Posisi A-D)</option>
+                        <option value="5D">5D (Posisi A-E)</option>
+                    </select>
+                </div>
+
+                <div class="result-input-container" id="resultInputs">
+                    <!-- Position inputs will be generated here -->
+                </div>
+
+                <div class="result-display">
+                    <div>Result:</div>
+                    <div class="result-value" id="resultValue">----</div>
+                </div>
+            </div>
+
+            <div id="bulkInput" class="bulk-input-section" style="display: none;">
+                <div class="form-group">
+                    <label>Masukkan Result:</label>
+                    <input type="text" class="form-control" id="resultInput" placeholder="Contoh: 1234">
+                </div>
+            </div>
+
+            <div style="text-align: center; margin: 20px 0;">
+                <button class="btn" onclick="checkAccuracy()">Cek Akurasi</button>
+            </div>
+
+            <div id="accuracyResult" style="margin-top: 30px;">
+                <!-- Results will be displayed here -->
+            </div>
+
+            <div class="progress-bar" id="accuracyProgress" style="display: none;">
+                <div class="progress-fill" id="progressFill">0%</div>
+            </div>
+        </section>
+
+        <!-- Upload Section -->
+        <section id="upload" class="content-section">
+            <h2 style="color: var(--neon-yellow); margin-bottom: 20px;">Unggah File Basis</h2>
+            
+            <div class="file-upload">
+                <input type="file" id="fileInput" accept=".txt" onchange="handleFileUpload(event)">
+                <label for="fileInput" class="file-upload-label">
+                    📁 Klik atau seret file .txt ke sini
+                </label>
+            </div>
+
+            <div id="uploadStatus" style="margin-top: 20px;">
+                <!-- Upload status will be displayed here -->
+            </div>
+        </section>
+
+        <!-- History Section -->
+        <section id="history" class="content-section">
+            <h2 style="color: var(--neon-yellow); margin-bottom: 20px;">Riwayat Hasil</h2>
+            
+            <div class="export-buttons">
+                <button class="btn" onclick="exportToExcel()">📊 Export ke Excel</button>
+                <button class="btn" onclick="exportToPDF()">📄 Export ke PDF</button>
+                <button class="btn" onclick="clearHistory()" style="background: linear-gradient(45deg, var(--neon-red), var(--neon-purple));">🗑️ Hapus Data</button>
+            </div>
+
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Pool</th>
+                        <th>Prediksi</th>
+                        <th>Result</th>
+                        <th>Status</th>
+                        <th>ATAR Menang</th>
+                        <th>Akurasi</th>
+                    </tr>
+                </thead>
+                <tbody id="historyBody">
+                    <!-- History data will be populated here -->
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <script>
+        // Initialize IndexedDB
+        let db;
+        const dbName = 'ATARPredictionDB';
+        const storeName = 'predictions';
+        let currentPoolType = '4D';
+        let currentPool = 'TOK';
+        let selectedDate = null;
+        let selectedAccuracyPoolType = '4D';
+        let selectedAccuracyPool = 'TOK';
+        let uploadedData = {}; // Store uploaded data
+        let currentDateRange = {
+            start: null,
+            end: null
+        };
+
+        // Download HTML function
+        function downloadHTML() {
+            const htmlContent = document.documentElement.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ATAR_Prediction_System_Diperbaiki.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Initialize database
+        function initDB() {
+            const request = indexedDB.open(dbName, 1);
+            
+            request.onerror = function(event) {
+                console.error('Database error:', event.target.error);
+            };
+            
+            request.onsuccess = function(event) {
+                db = event.target.result;
+                loadHistory();
+            };
+            
+            request.onupgradeneeded = function(event) {
+                db = event.target.result;
+                if (!db.objectStoreNames.contains(storeName)) {
+                    const objectStore = db.createObjectStore(storeName, { keyPath: 'id', autoIncrement: true });
+                    objectStore.createIndex('date', 'date', { unique: false });
+                    objectStore.createIndex('pool', 'pool', { unique: false });
+                }
+            };
+        }
+
+        // Animated background
+        function createFallingNumbers() {
+            const bgAnimation = document.getElementById('bgAnimation');
+            const colors = ['var(--neon-yellow)', 'var(--neon-green)', 'var(--neon-red)', 'var(--neon-white)', 'var(--neon-purple)'];
+            
+            setInterval(() => {
+                const number = document.createElement('div');
+                number.className = 'falling-number';
+                
+                if (Math.random() > 0.5) {
+                    number.classList.add('small-number');
+                    number.textContent = Math.floor(Math.random() * 10);
+                } else {
+                    number.classList.add('medium-number');
+                    number.textContent = Math.floor(Math.random() * 100000).toString().padStart(5, '0');
+                }
+                
+                number.style.left = Math.random() * 100 + '%';
+                number.style.color = colors[Math.floor(Math.random() * colors.length)];
+                number.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                
+                bgAnimation.appendChild(number);
+                
+                setTimeout(() => {
+                    number.remove();
+                }, 5000);
+            }, 200);
+        }
+
+        // Navigation
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+            
+            // Change backlight color
+            changeBacklightColor();
+            
+            // Initialize date options if showing accuracy section
+            if (sectionId === 'accuracy') {
+                updateAccuracyDateOptions();
+            }
+        }
+
+        // Change backlight color
+        function changeBacklightColor() {
+            const colors = ['var(--neon-yellow)', 'var(--neon-green)', 'var(--neon-red)', 'var(--neon-purple)'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            document.body.style.boxShadow = `inset 0 0 100px ${randomColor}`;
+        }
+
+        // Pool selection
+        function selectPool(poolType) {
+            currentPoolType = poolType;
+            document.querySelectorAll('.submenu-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            if (poolType === '4D') {
+                document.getElementById('poolOptions').style.display = 'flex';
+                document.getElementById('t5Options').style.display = 'none';
+            } else {
+                document.getElementById('poolOptions').style.display = 'none';
+                document.getElementById('t5Options').style.display = 'flex';
+            }
+            
+            generatePredictionsWithRange();
+            // ✅ Sinkronisasi otomatis posisi A–E
+            document.getElementById('resultType').value = poolType;
+            updateResultInputs();
+        }
+
+        // Type selection
+        function selectType(type) {
+            currentPool = type;
+            document.querySelectorAll('#poolOptions .submenu-btn, #t5Options .submenu-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            generatePredictionsWithRange();
+        }
+
+        // Select accuracy pool
+        function selectAccuracyPool(poolType, pool) {
+            selectedAccuracyPoolType = poolType;
+            selectedAccuracyPool = pool;
+            
+            // Update UI
+            document.querySelectorAll('.pool-option').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            event.target.classList.add('selected');
+            
+            // Update result type dropdown
+            document.getElementById('resultType').value = poolType;
+            updateResultInputs();
+        }
+
+        // Initialize date options
+        function initializeDateOptions() {
+            const dateOptions = document.getElementById('dateOptions');
+            dateOptions.innerHTML = '';
+            
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const today = new Date();
+            
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(today);
+                date.setDate(today.getDate() + i);
+                
+                const dateOption = document.createElement('div');
+                dateOption.className = 'date-option';
+                dateOption.dataset.date = date.toISOString();
+                
+                dateOption.innerHTML = `
+                    <div class="day">${days[date.getDay()]}</div>
+                    <div class="date">${date.toLocaleDateString('id-ID')}</div>
+                `;
+                
+                dateOption.addEventListener('click', function() {
+                    selectDate(this);
+                });
+                
+                dateOptions.appendChild(dateOption);
+            }
+        }
+
+        // Update accuracy date options based on date range
+        function updateAccuracyDateOptions() {
+            const dateOptions = document.getElementById('dateOptions');
+            dateOptions.innerHTML = '';
+            
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            
+            if (!currentDateRange.start || !currentDateRange.end) {
+                // Jika belum ada rentang, gunakan default
+                initializeDateOptions();
+                return;
+            }
+            
+            const startDate = new Date(currentDateRange.start);
+            const endDate = new Date(currentDateRange.end);
+            
+            // Hitung selisih hari antara start dan end
+            const diffTime = Math.abs(endDate - startDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            for (let i = 0; i <= diffDays; i++) {
+                const date = new Date(startDate);
+                date.setDate(startDate.getDate() + i);
+                
+                // Hanya tambahkan jika tanggal tidak melebihi endDate
+                if (date > endDate) break;
+                
+                const dateOption = document.createElement('div');
+                dateOption.className = 'date-option';
+                dateOption.dataset.date = date.toISOString();
+                
+                dateOption.innerHTML = `
+                    <div class="day">${days[date.getDay()]}</div>
+                    <div class="date">${date.toLocaleDateString('id-ID')}</div>
+                `;
+                
+                dateOption.addEventListener('click', function() {
+                    selectDate(this);
+                });
+                
+                dateOptions.appendChild(dateOption);
+            }
+        }
+
+        // Select date
+        function selectDate(element) {
+            // Remove previous selection
+            document.querySelectorAll('.date-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Add selection to clicked element
+            element.classList.add('selected');
+            
+            // Store selected date
+            selectedDate = new Date(element.dataset.date);
+            
+            // Update display
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            document.getElementById('selectedDateDisplay').textContent = 
+                `Tanggal dipilih: ${days[selectedDate.getDay()]}, ${selectedDate.toLocaleDateString('id-ID')}`;
+            
+            // Reset input fields when date changes
+            resetInputFields();
+        }
+
+        // Reset input fields when date changes
+        function resetInputFields() {
+            // Reset manual input
+            document.querySelectorAll('.position-digit').forEach(input => {
+                input.value = '';
+            });
+            document.getElementById('resultValue').textContent = '----';
+            
+            // Reset bulk input
+            document.getElementById('resultInput').value = '';
+            
+            // Reset accuracy result display
+            document.getElementById('accuracyResult').innerHTML = '';
+            
+            // Reset progress bar
+            document.getElementById('accuracyProgress').style.display = 'none';
+            document.getElementById('progressFill').style.width = '0%';
+            document.getElementById('progressFill').textContent = '0%';
+            
+            // Set focus to first position input if manual input is active
+            if (document.getElementById('manualInput').style.display !== 'none') {
+                const firstInput = document.querySelector('.position-digit');
+                if (firstInput) {
+                    firstInput.focus();
+                }
+            }
+        }
+
+        // Generate predictions
+        function generatePredictions(poolType = '4D') {
+            const tbody = document.getElementById('predictionBody');
+            tbody.innerHTML = '';
+            
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const today = new Date();
+            
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(today);
+                date.setDate(today.getDate() + i);
+                
+                const positions = poolType === '4D' ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+                
+                positions.forEach((pos, index) => {
+                    const tr = document.createElement('tr');
+                    if (index === 0) {
+                        tr.className = 'date-row';
+                        tr.innerHTML = `
+                            <td rowspan="${positions.length}">${days[date.getDay()]}, ${date.toLocaleDateString('id-ID')}</td>
+                            <td>Posisi ${pos}</td>
+                            <td>${generateUniqueNumbers()}</td>
+                            <td>${generateUniqueNumbers()}</td>
+                            <td>${generateUniqueNumbers()}</td>
+                            <td rowspan="${positions.length}">-</td>
+                        `;
+                    } else {
+                        tr.innerHTML = `
+                            <td>Posisi ${pos}</td>
+                            <td>${generateUniqueNumbers()}</td>
+                            <td>${generateUniqueNumbers()}</td>
+                            <td>${generateUniqueNumbers()}</td>
+                        `;
+                    }
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        // Generate predictions with date range
+        function generatePredictionsWithRange() {
+            const tbody = document.getElementById('predictionBody');
+            tbody.innerHTML = '';
+            
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const positions = currentPoolType === '4D' ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+            
+            // Gunakan rentang tanggal yang dipilih
+            const startDate = currentDateRange.start;
+            const endDate = currentDateRange.end;
+            
+            if (!startDate || !endDate) {
+                // Jika belum ada rentang, gunakan default 7 hari
+                generatePredictions();
+                return;
+            }
+            
+            // Hitung selisih hari antara start dan end
+            const diffTime = Math.abs(endDate - startDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            for (let i = 0; i <= diffDays; i++) {
+                const date = new Date(startDate);
+                date.setDate(startDate.getDate() + i);
+                
+                // Hanya tambahkan jika tanggal tidak melebihi endDate
+                if (date > endDate) break;
+                
+                positions.forEach((pos, index) => {
+                    const tr = document.createElement('tr');
+                    if (index === 0) {
+                        tr.className = 'date-row';
+                        tr.innerHTML = `
+                            <td rowspan="${positions.length}">${days[date.getDay()]}, ${date.toLocaleDateString('id-ID')}</td>
+                            <td>Posisi ${pos}</td>
+                            <td>${generateUniqueNumbers()}</td>
+                            <td>${generateUniqueNumbers()}</td>
+                            <td>${generateUniqueNumbers()}</td>
+                            <td rowspan="${positions.length}">-</td>
+                        `;
+                    } else {
+                        tr.innerHTML = `
+                            <td>Posisi ${pos}</td>
+                            <td>${generateUniqueNumbers()}</td>
+                            <td>${generateUniqueNumbers()}</td>
+                            <td>${generateUniqueNumbers()}</td>
+                        `;
+                    }
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        // Generate unique numbers (no duplicates)
+        function generateUniqueNumbers() {
+            const numbers = [];
+            const usedNumbers = new Set();
+            
+            while (numbers.length < 7) {
+                const num = Math.floor(Math.random() * 10);
+                if (!usedNumbers.has(num)) {
+                    numbers.push(num);
+                    usedNumbers.add(num);
+                }
+            }
+            
+            return numbers.join(', ');
+        }
+
+        // Toggle input method
+        function toggleInputMethod(method) {
+            document.querySelectorAll('.toggle-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            if (method === 'manual') {
+                document.getElementById('manualInput').style.display = 'block';
+                document.getElementById('bulkInput').style.display = 'none';
+            } else {
+                document.getElementById('manualInput').style.display = 'none';
+                document.getElementById('bulkInput').style.display = 'block';
+            }
+        }
+
+        // Update result inputs based on type
+        function updateResultInputs() {
+            const type = document.getElementById('resultType').value;
+            const container = document.getElementById('resultInputs');
+            container.innerHTML = '';
+            
+            const positions = type === '4D' ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+            
+            positions.forEach((pos, index) => {
+                const positionDiv = document.createElement('div');
+                positionDiv.className = 'position-input';
+                
+                positionDiv.innerHTML = `
+                    <div class="position-label">Posisi ${pos}</div>
+                    <input type="text" 
+                           class="position-digit ${index === 0 ? 'active' : ''}" 
+                           id="pos-${pos}" 
+                           maxlength="1" 
+                           data-position="${pos}"
+                           oninput="handlePositionInput(this, '${pos}', '${type}')"
+                           onfocus="setActivePosition(this)">
+                `;
+                
+                container.appendChild(positionDiv);
+            });
+            
+            // Reset result display
+            document.getElementById('resultValue').textContent = '----';
+        }
+
+        // Handle position input
+        function handlePositionInput(input, position, type) {
+            // Only allow numbers
+            input.value = input.value.replace(/[^0-9]/g, '');
+            
+            if (input.value.length === 1) {
+                // Update result display
+                updateResultDisplay(type);
+                
+                // Move to next position
+                moveToNextPosition(position, type);
+            }
+        }
+
+        // Update result display
+        function updateResultDisplay(type) {
+            const positions = type === '4D' ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+            let result = '';
+            
+            positions.forEach(pos => {
+                const input = document.getElementById(`pos-${pos}`);
+                if (input && input.value) {
+                    result += input.value;
+                } else {
+                    result += '-';
+                }
+            });
+            
+            document.getElementById('resultValue').textContent = result;
+        }
+
+        // Move to next position
+        function moveToNextPosition(currentPosition, type) {
+            const positions = type === '4D' ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+            const currentIndex = positions.indexOf(currentPosition);
+            
+            if (currentIndex < positions.length - 1) {
+                const nextPosition = positions[currentIndex + 1];
+                const nextInput = document.getElementById(`pos-${nextPosition}`);
+                
+                if (nextInput) {
+                    // Remove active class from current input
+                    document.getElementById(`pos-${currentPosition}`).classList.remove('active');
+                    
+                    // Add active class to next input and focus
+                    nextInput.classList.add('active');
+                    nextInput.focus();
+                }
+            }
+        }
+
+        // Set active position
+        function setActivePosition(input) {
+            // Remove active class from all inputs
+            document.querySelectorAll('.position-digit').forEach(inp => {
+                inp.classList.remove('active');
+            });
+            
+            // Add active class to focused input
+            input.classList.add('active');
+        }
+
+        // Validate date range
+        function validateDateRange() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            if (startDate && endDate) {
+                const start = new Date(startDate);
+                const end = new Date(endDate);
+                
+                if (start > end) {
+                    alert('Tanggal mulai tidak boleh setelah tanggal akhir!');
+                    document.getElementById('endDate').value = '';
+                }
+            }
+        }
+
+        // Apply date range
+        function applyDateRange() {
+            const startDate = document.getElementById('startDate').value;
+            const endDate = document.getElementById('endDate').value;
+            
+            if (!startDate || !endDate) {
+                alert('Silakan pilih kedua tanggal!');
+                return;
+            }
+            
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            
+            if (start > end) {
+                alert('Tanggal mulai tidak boleh setelah tanggal akhir!');
+                return;
+            }
+            
+            // Simpan rentang tanggal yang dipilih
+            currentDateRange.start = start;
+            currentDateRange.end = end;
+            
+            // Generate prediksi berdasarkan rentang tanggal
+            generatePredictionsWithRange();
+            
+            // Perbarui opsi tanggal di bagian Cek Akurasi
+            updateAccuracyDateOptions();
+            
+            alert('Rentang tanggal berhasil diterapkan!');
+        }
+
+        // ================================
+        // FUNGSI DIPERBAIKI: Pengecekan Akurasi sesuai kebutuhan sebenarnya
+        // ================================
+
+        
+        // Fungsi untuk mendapatkan prediksi per posisi (DIPERBAIKI)
+        function getPositionalPredictions(date, pool, poolType) {
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const dayName = days[date.getDay()];
+            
+            const positionalData = {
+                'ATAR 1': {},
+                'ATAR 2': {}, 
+                'ATAR 3': {}
+            };
+            
+            // Normalisasi positions sesuai poolType
+            const positions = poolType === '4D' ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+            const tbody = document.getElementById('predictionBody');
+            const rows = Array.from(tbody.getElementsByTagName('tr'));
+            const dateStr = date.toLocaleDateString('id-ID');
+            
+            // Cari indeks baris yang mengandung tanggal yang sesuai
+            let startIndex = -1;
+            for (let i = 0; i < rows.length; i++) {
+                const firstCell = rows[i].cells[0];
+                if (firstCell && firstCell.textContent.includes(dayName) && firstCell.textContent.includes(dateStr)) {
+                    startIndex = i;
+                    break;
+                }
+            }
+            
+            if (startIndex === -1) {
+                // Jika tidak ditemukan di tabel, kembalikan struktur kosong
+                return positionalData;
+            }
+            
+            // Ambil data per posisi dari baris tabel (startIndex sampai startIndex + positions.length - 1)
+            for (let j = 0; j < positions.length; j++) {
+                const row = rows[startIndex + j];
+                if (!row) continue;
+                
+                // cell 2 = ATAR 1, cell 3 = ATAR 2, cell 4 = ATAR 3 (sesuai struktur tabel)
+                const atar1Cell = row.cells[2]?.textContent || '';
+                const atar2Cell = row.cells[3]?.textContent || '';
+                const atar3Cell = row.cells[4]?.textContent || '';
+                
+                // Split data menjadi array token, trim, dan filter empty
+                const parseTokens = (txt) => txt.split(',').map(t => t.trim()).filter(Boolean);
+                
+                positionalData['ATAR 1'][positions[j]] = parseTokens(atar1Cell);
+                positionalData['ATAR 2'][positions[j]] = parseTokens(atar2Cell);
+                positionalData['ATAR 3'][positions[j]] = parseTokens(atar3Cell);
+            }
+            
+            return positionalData;
+        }
+
+        // Fungsi utama untuk memeriksa kecocokan (DIPERBAIKI)
+        function checkPredictionMatch(positionalPredictions, result, poolType) {
+            console.log('Memeriksa prediksi per posisi:', positionalPredictions);
+            console.log('Result:', result);
+            
+            const positions = poolType === '4D' ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+            let bestMatch = { status: 'Kalah', accuracy: 0, atar: '-' };
+            
+            // Pastikan result berupa array karakter
+            const resultDigits = result.split('');
+            
+            // Periksa setiap ATAR (1, 2, 3)
+            ['ATAR 1', 'ATAR 2', 'ATAR 3'].forEach(atar => {
+                const predictions = positionalPredictions[atar] || {};
+                let exactMatches = 0;
+                
+                // Untuk setiap posisi, cek apakah angka result ada di prediksi posisi tersebut
+                for (let i = 0; i < resultDigits.length; i++) {
+                    const position = positions[i];
+                    const resultDigit = resultDigits[i];
+                    const tokens = predictions[position] || [];
+                    
+                    // Normalisasi: cek apakah salah satu token sama atau mengandung digit hasil
+                    let matched = false;
+                    for (let t = 0; t < tokens.length; t++) {
+                        const token = String(tokens[t]).trim();
+                        if (token === resultDigit || token.includes(resultDigit)) {
+                            matched = true;
+                            break;
+                        }
+                    }
+                    
+                    if (matched) {
+                        exactMatches++;
+                        console.log(`ATAR ${atar} - Posisi ${position}: ${resultDigit} COCOK`);
+                    } else {
+                        console.log(`ATAR ${atar} - Posisi ${position}: ${resultDigit} TIDAK COCOK`);
+                    }
+                }
+                
+                console.log(`ATAR ${atar} - Total matches: ${exactMatches}`);
+                
+                // Tentukan status berdasarkan jumlah kecocokan (mempertimbangkan poolType)
+                let status = 'Kalah';
+                let accuracy = 0;
+                
+                if (poolType === '4D') {
+                    if (exactMatches === 4) {
+                        status = 'Menang 4D';
+                        accuracy = 100;
+                    } else if (exactMatches === 3) {
+                        status = 'Menang 3D';
+                        accuracy = 75;
+                    } else if (exactMatches === 2) {
+                        status = 'Menang 2D';
+                        accuracy = 50;
+                    }
+                } else if (poolType === '5D') {
+                    if (exactMatches === 5) {
+                        status = 'Menang 5D';
+                        accuracy = 100;
+                    } else if (exactMatches === 4) {
+                        status = 'Menang 4D';
+                        accuracy = 80;
+                    } else if (exactMatches === 3) {
+                        status = 'Menang 3D';
+                        accuracy = 60;
+                    } else if (exactMatches === 2) {
+                        status = 'Menang 2D';
+                        accuracy = 40;
+                    }
+                }
+                
+                // Pilih bestMatch berdasarkan akurasi tertinggi
+                if (accuracy > bestMatch.accuracy) {
+                    bestMatch = { status, accuracy, atar };
+                }
+            });
+            
+            return bestMatch;
+        }
+// Check accuracy - VERSI DIPERBAIKI dengan logika per posisi
+        function checkAccuracy() {
+            // Check if date is selected
+            if (!selectedDate) {
+                alert('Silakan pilih tanggal prediksi terlebih dahulu!');
+                return;
+            }
+            
+            // Validasi apakah tanggal yang dipilih berada dalam rentang yang dipilih
+            if (currentDateRange.start && currentDateRange.end) {
+                if (selectedDate < currentDateRange.start || selectedDate > currentDateRange.end) {
+                    alert('Tanggal yang dipilih tidak berada dalam rentang tanggal yang ditentukan!');
+                    return;
+                }
+            }
+            
+            let result = '';
+            
+            // Check if using manual input or bulk input
+            if (document.getElementById('manualInput').style.display !== 'none') {
+                // Get result from manual inputs
+                const type = document.getElementById('resultType').value;
+                const positions = type === '4D' ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+                
+                let hasAllValues = true;
+                positions.forEach(pos => {
+                    const input = document.getElementById(`pos-${pos}`);
+                    if (input && input.value) {
+                        result += input.value;
+                    } else {
+                        hasAllValues = false;
+                    }
+                });
+                
+                if (!hasAllValues) {
+                    alert('Mohon lengkapi semua posisi terlebih dahulu!');
+                    return;
+                }
+            } else {
+                // Get result from bulk input
+                result = document.getElementById('resultInput').value;
+                if (!result) {
+                    alert('Masukkan result terlebih dahulu!');
+                    return;
+                }
+            }
+            
+            // Validasi panjang result sesuai pool type
+            const poolType = selectedAccuracyPoolType;
+            if (poolType === '4D' && result.length !== 4) {
+                alert('Result untuk 4D harus 4 digit!');
+                return;
+            }
+            if (poolType === '5D' && result.length !== 5) {
+                alert('Result untuk 5D harus 5 digit!');
+                return;
+            }
+            
+            const resultDiv = document.getElementById('accuracyResult');
+            const progressBar = document.getElementById('accuracyProgress');
+            const progressFill = document.getElementById('progressFill');
+            
+            // Show progress bar
+            progressBar.style.display = 'block';
+            
+            // Simulate checking accuracy
+            let accuracy = 0;
+            let jackpotTriggered = false;
+            
+            const interval = setInterval(() => {
+                accuracy += Math.random() * 20;
+                if (accuracy >= 100) {
+                    accuracy = 100;
+                    clearInterval(interval);
+                }
+                progressFill.style.width = accuracy + '%';
+                progressFill.textContent = Math.floor(accuracy) + '%';
+            }, 200);
+            
+            // Display result
+            setTimeout(() => {
+                // Ambil data prediksi per posisi
+                const positionalPredictions = getPositionalPredictions(selectedDate, selectedAccuracyPool, poolType);
+                
+                // Periksa kecocokan
+                const bestMatch = checkPredictionMatch(positionalPredictions, result, poolType);
+                
+                // Trigger jackpot untuk kemenangan besar
+                if (bestMatch.status.includes('Menang 5D') || bestMatch.status.includes('Menang 4D')) {
+                    if (!jackpotTriggered) {
+                        showJackpot();
+                        jackpotTriggered = true;
+                    }
+                }
+                
+                const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+                
+                resultDiv.innerHTML = `
+                    <div style="padding: 20px; background: rgba(255, 255, 255, 0.05); border-radius: 10px;">
+                        <h3 style="color: var(--neon-yellow); margin-bottom: 15px;">Hasil Pemeriksaan:</h3>
+                        <p>Tanggal: <strong>${days[selectedDate.getDay()]}, ${selectedDate.toLocaleDateString('id-ID')}</strong></p>
+                        <p>Pool: <strong>${poolType} ${selectedAccuracyPool}</strong></p>
+                        <p>Result: <strong>${result}</strong></p>
+                        <p>Status: <strong style="color: ${bestMatch.status.includes('Menang') ? 'var(--neon-green)' : 'var(--neon-red)'}">${bestMatch.status}</strong></p>
+                        <p>ATAR Menang: <strong>${bestMatch.atar}</strong></p>
+                        <p>Akurasi: <strong>${bestMatch.accuracy}%</strong></p>
+                        <p style="margin-top: 10px; font-size: 0.9rem; color: var(--neon-blue);">
+                            <em>Logika: Setiap angka result harus ada di prediksi posisi yang sesuai</em>
+                        </p>
+                    </div>
+                `;
+                
+                // Save to history
+                saveToHistory(result, bestMatch.status, bestMatch.accuracy, bestMatch.atar);
+            }, 2500);
+        }
+
+        // Show jackpot animation
+        function showJackpot() {
+            const jackpotContainer = document.getElementById('jackpotContainer');
+            
+            // Reset dan tampilkan container
+            jackpotContainer.style.display = 'block';
+            jackpotContainer.style.opacity = '1';
+            
+            // Create fireworks effect
+            createFireworks();
+            
+            // Sembunyikan setelah 3 detik
+            setTimeout(() => {
+                jackpotContainer.style.display = 'none';
+            }, 3000);
+        }
+
+        // Create fireworks effect
+        function createFireworks() {
+            const colors = ['var(--neon-yellow)', 'var(--neon-green)', 'var(--neon-red)', 'var(--neon-purple)'];
+            
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const firework = document.createElement('div');
+                    firework.style.position = 'fixed';
+                    firework.style.width = '4px';
+                    firework.style.height = '4px';
+                    firework.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    firework.style.borderRadius = '50%';
+                    firework.style.left = Math.random() * 100 + '%';
+                    firework.style.top = Math.random() * 100 + '%';
+                    firework.style.boxShadow = `0 0 10px ${firework.style.background}`;
+                    firework.style.animation = 'explode 1s ease-out forwards';
+                    firework.style.zIndex = '1001';
+                    
+                    document.body.appendChild(firework);
+                    
+                    setTimeout(() => {
+                        if (firework.parentNode) {
+                            firework.remove();
+                        }
+                    }, 1000);
+                }, i * 100);
+            }
+        }
+
+        // Handle file upload
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            // Show loading
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            loadingOverlay.style.display = 'flex';
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = e.target.result;
+                
+                // Simulate processing
+                setTimeout(() => {
+                    loadingOverlay.style.display = 'none';
+                    
+                    const uploadStatus = document.getElementById('uploadStatus');
+                    uploadStatus.innerHTML = `
+                        <div style="padding: 20px; background: rgba(0, 255, 0, 0.1); border: 1px solid var(--neon-green); border-radius: 10px;">
+                            <p style="color: var(--neon-green);">✅ File berhasil diunggah!</p>
+                            <p>Nama file: ${file.name}</p>
+                            <p>Ukuran: ${(file.size / 1024).toFixed(2)} KB</p>
+                            <p>Data berhasil diproses dan disimpan.</p>
+                        </div>
+                    `;
+                    
+                    // Parse and store data
+                    parseAndStoreData(content);
+                }, 2000);
+            };
+            
+            reader.readAsText(file);
+        }
+
+        // Parse and store data
+        function parseAndStoreData(content) {
+            // Parse the uploaded content
+            const lines = content.split('\n');
+            let currentPool = '';
+            let currentDay = '';
+            let currentAtar = '';
+            let parsedData = {};
+            
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                
+                // Check for pool name
+                if (line.startsWith('ATAR ') && !line.includes('===') && !line.includes('Posisi')) {
+                    currentPool = line.replace('ATAR ', '');
+                    if (!parsedData[currentPool]) {
+                        parsedData[currentPool] = {};
+                    }
+                }
+                
+                // Check for day
+                if (line.includes('===') && line.includes(' ===')) {
+                    currentDay = line.replace(/===\s*(.*?)\s*===/, '$1');
+                    if (!parsedData[currentPool][currentDay]) {
+                        parsedData[currentPool][currentDay] = {};
+                    }
+                }
+                
+                // Check for ATAR number
+                if (line.startsWith('ATAR ') && !line.includes('===') && !line.includes('Posisi')) {
+                    currentAtar = line;
+                    if (!parsedData[currentPool][currentDay][currentAtar]) {
+                        parsedData[currentPool][currentDay][currentAtar] = {};
+                    }
+                }
+                
+                // Check for position data
+                if (line.startsWith('Posisi')) {
+                    const positionMatch = line.match(/Posisi\s+([A-E]):\s*([A-E]):\s*([\d,\s]+)/);
+                    if (positionMatch) {
+                        const position = positionMatch[1];
+                        const atarType = positionMatch[2];
+                        const numbers = positionMatch[3].replace(/\s/g, '').split(',');
+                        
+                        if (!parsedData[currentPool][currentDay][currentAtar][position]) {
+                            parsedData[currentPool][currentDay][currentAtar][position] = {};
+                        }
+                        
+                        parsedData[currentPool][currentDay][currentAtar][position][atarType] = numbers;
+                    }
+                }
+            }
+            
+            // Store parsed data
+            uploadedData = parsedData;
+            
+            // Store in IndexedDB
+            const data = {
+                content: content,
+                uploadDate: new Date().toISOString(),
+                processed: true,
+                parsedData: parsedData
+            };
+            
+            const transaction = db.transaction([storeName], 'readwrite');
+            const objectStore = transaction.objectStore(storeName);
+            objectStore.add(data);
+            
+            // Update predictions with uploaded data
+            updatePredictionsWithUploadedData();
+        }
+
+        // Update predictions with uploaded data
+        function updatePredictionsWithUploadedData() {
+            if (Object.keys(uploadedData).length === 0) return;
+            
+            const tbody = document.getElementById('predictionBody');
+            const rows = tbody.getElementsByTagName('tr');
+            
+            // Get current pool and day
+            const pool = currentPool;
+            const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+            const today = new Date();
+            
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(today);
+                date.setDate(today.getDate() + i);
+                const dayName = days[date.getDay()];
+                
+                // Check if we have data for this pool and day
+                if (uploadedData[pool] && uploadedData[pool][dayName]) {
+                    const dayData = uploadedData[pool][dayName];
+                    const positions = currentPoolType === '4D' ? ['A', 'B', 'C', 'D'] : ['A', 'B', 'C', 'D', 'E'];
+                    
+                    positions.forEach((pos, index) => {
+                        const rowIndex = i * positions.length + index;
+                        if (rowIndex < rows.length) {
+                            const cells = rows[rowIndex].getElementsByTagName('td');
+                            
+                            // Update ATAR 1
+                            if (dayData['ATAR 1'] && dayData['ATAR 1'][pos] && dayData['ATAR 1'][pos][pos]) {
+                                cells[2].textContent = dayData['ATAR 1'][pos][pos].join(', ');
+                            }
+                            
+                            // Update ATAR 2
+                            if (dayData['ATAR 2'] && dayData['ATAR 2'][pos] && dayData['ATAR 2'][pos][pos]) {
+                                cells[3].textContent = dayData['ATAR 2'][pos][pos].join(', ');
+                            }
+                            
+                            // Update ATAR 3
+                            if (dayData['ATAR 3'] && dayData['ATAR 3'][pos] && dayData['ATAR 3'][pos][pos]) {
+                                cells[4].textContent = dayData['ATAR 3'][pos][pos].join(', ');
+                            }
+                        }
+                    });
+                }
+            }
+        }
+
+        // Save to history
+        function saveToHistory(result, status, accuracy, winningAtar) {
+            const history = {
+                date: selectedDate.toISOString(),
+                pool: `${selectedAccuracyPoolType} ${selectedAccuracyPool}`,
+                prediction: 'Generated',
+                result: result,
+                status: status,
+                winningAtar: winningAtar,
+                accuracy: accuracy
+            };
+            
+            const transaction = db.transaction([storeName], 'readwrite');
+            const objectStore = transaction.objectStore(storeName);
+            objectStore.add(history);
+            
+            loadHistory();
+        }
+
+        // Load history
+        function loadHistory() {
+            if (!db) return;
+            
+            const transaction = db.transaction([storeName], 'readonly');
+            const objectStore = transaction.objectStore(storeName);
+            const request = objectStore.getAll();
+            
+            request.onsuccess = function(event) {
+                const historyData = event.target.result;
+                const tbody = document.getElementById('historyBody');
+                tbody.innerHTML = '';
+                
+                historyData.reverse().forEach(item => {
+                    if (item.pool) {
+                        const row = document.createElement('tr');
+                        const date = new Date(item.date);
+                        const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+                        
+                        row.innerHTML = `
+                            <td>${days[date.getDay()]}, ${date.toLocaleDateString('id-ID')}</td>
+                            <td>${item.pool}</td>
+                            <td>${item.prediction}</td>
+                            <td>${item.result}</td>
+                            <td style="color: ${item.status.includes('Menang') ? 'var(--neon-green)' : 'var(--neon-red)'}">${item.status}</td>
+                            <td>${item.winningAtar || '-'}</td>
+                            <td>${Math.floor(item.accuracy)}%</td>
+                        `;
+                        tbody.appendChild(row);
+                    }
+                });
+            };
+        }
+
+        // Export to Excel
+        function exportToExcel() {
+            alert('Fitur export ke Excel akan segera tersedia!');
+        }
+
+        // Export to PDF
+        function exportToPDF() {
+            alert('Fitur export ke PDF akan segera tersedia!');
+        }
+
+        // Clear history
+        function clearHistory() {
+            if (confirm('Apakah Anda yakin ingin menghapus semua data riwayat?')) {
+                const transaction = db.transaction([storeName], 'readwrite');
+                const objectStore = transaction.objectStore(storeName);
+                objectStore.clear();
+                
+                document.getElementById('historyBody').innerHTML = '';
+                alert('Semua data riwayat telah dihapus!');
+            }
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            initDB();
+            createFallingNumbers();
+            generatePredictions();
+            updateResultInputs(); // Initialize result inputs
+            
+            // Set default date range to today and 6 days ahead
+            const today = new Date();
+            const nextWeek = new Date();
+            nextWeek.setDate(today.getDate() + 6);
+            
+            document.getElementById('startDate').valueAsDate = today;
+            document.getElementById('endDate').valueAsDate = nextWeek;
+            
+            currentDateRange.start = today;
+            currentDateRange.end = nextWeek;
+            
+            // Apply the default date range
+            generatePredictionsWithRange();
+            updateAccuracyDateOptions();
+        };
+    </script>
+</body>
+</html>
